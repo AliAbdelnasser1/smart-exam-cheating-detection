@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online exam | Smart Exam</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="/" id="home-link"><span class="dot"></span> Smart Exam</a>
+      <button class="btn btn-ghost btn-sm" id="exit">Exit</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- Stage 1: posture guide -->
+    <section id="stage-intro">
+      <h1 class="page-title">Before you begin</h1>
+      <p class="sub">Sit so the camera can see you clearly. The exam is short (a quick demo) and your camera is watched while it runs.</p>
+
+      <div class="intro-grid">
+        <figure class="figure">
+          <svg viewBox="0 0 560 330" role="img" aria-labelledby="fig-title fig-desc">
+            <title id="fig-title">Correct sitting position</title>
+            <desc id="fig-desc">Side view of a person sitting upright at a desk, facing a laptop at arm's length, eyes level with the screen, feet flat on the floor.</desc>
+            <line class="fig-floor" x1="20" y1="300" x2="540" y2="300"/>
+            <!-- desk and laptop -->
+            <rect class="fig-desk" x="232" y="190" width="300" height="14" rx="3"/>
+            <rect class="fig-desk" x="506" y="204" width="12" height="96"/>
+            <rect class="fig-laptop" x="250" y="176" width="162" height="14" rx="3"/>
+            <polygon class="fig-laptop" points="408,176 420,176 442,84 430,84"/>
+            <!-- chair -->
+            <rect class="fig-chair" x="106" y="215" width="96" height="10" rx="3"/>
+            <rect class="fig-chair" x="92" y="118" width="11" height="107" rx="4"/>
+            <rect class="fig-chair" x="148" y="225" width="9" height="62"/>
+            <line class="fig-chair-line" x1="110" y1="290" x2="196" y2="290"/>
+            <!-- person -->
+            <circle class="fig-head" cx="140" cy="90" r="27"/>
+            <circle class="fig-eye" cx="154" cy="86" r="3.5"/>
+            <line class="fig-body" x1="140" y1="118" x2="140" y2="128"/>
+            <line class="fig-body" x1="140" y1="128" x2="140" y2="210"/>
+            <line class="fig-body" x1="140" y1="210" x2="226" y2="210"/>
+            <line class="fig-body" x1="226" y1="210" x2="226" y2="288"/>
+            <line class="fig-body" x1="226" y1="288" x2="252" y2="288"/>
+            <line class="fig-body" x1="140" y1="132" x2="172" y2="178"/>
+            <line class="fig-body" x1="172" y1="178" x2="262" y2="178"/>
+            <!-- guides -->
+            <line class="fig-guide" x1="140" y1="56" x2="140" y2="214"/>
+            <line class="fig-guide" x1="154" y1="86" x2="436" y2="86"/>
+            <line class="fig-dim" x1="168" y1="40" x2="436" y2="40"/>
+            <polyline class="fig-dim" points="176,34 168,40 176,46"/>
+            <polyline class="fig-dim" points="428,34 436,40 428,46"/>
+            <text class="fig-text" x="302" y="30" text-anchor="middle">about 50-70 cm</text>
+            <!-- numbered markers -->
+            <g class="fig-marker"><circle cx="92" cy="60" r="13"/><text x="92" y="65" text-anchor="middle">1</text></g>
+            <g class="fig-marker"><circle cx="60" cy="170" r="13"/><text x="60" y="175" text-anchor="middle">2</text></g>
+            <g class="fig-marker"><circle cx="302" cy="62" r="13"/><text x="302" y="67" text-anchor="middle">3</text></g>
+            <g class="fig-marker"><circle cx="270" cy="270" r="13"/><text x="270" y="275" text-anchor="middle">4</text></g>
+          </svg>
+          <figcaption>Side view: upright back, eyes at screen level, an arm's length from the screen.</figcaption>
+        </figure>
+
+        <ol class="tips">
+          <li><b>Face the screen.</b> Keep your eyes level with the top of it.</li>
+          <li><b>Sit upright.</b> Back straight and supported by the chair.</li>
+          <li><b>Keep your distance.</b> About an arm's length (50-70 cm) from the screen.</li>
+          <li><b>Feet flat</b> on the floor, hands on the keyboard.</li>
+          <li><b>Phone away</b> from your desk and out of reach.</li>
+          <li><b>Good light.</b> Light on your face, no bright window behind you.</li>
+        </ol>
+      </div>
+
+      <p class="note">During the exam keep your head facing the screen. Showing a phone, looking away for long, or leaving the camera view may be flagged.</p>
+      <button class="btn btn-primary" id="btn-check">Check my camera</button>
+    </section>
+
+    <!-- Stage 2 and 3: camera check, then the exam (the camera stays on) -->
+    <section id="shell" data-mode="check" hidden>
+      <div id="cam" class="video-box">
+        <img id="video" alt="Live camera with detections">
+        <div class="oval" aria-hidden="true"></div>
+        <span class="rec" aria-hidden="true">&#9679; Recording</span>
+        <div class="overlay" id="overlay" role="alert">
+          <div>
+            <h2 style="margin:0 0 8px">Camera unavailable</h2>
+            <p id="overlay-text">Could not start the camera.</p>
+            <a class="btn btn-ghost btn-sm" href="/exam">Try again</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-check" class="panel">
+        <h2 class="panel-title">Camera check</h2>
+        <p class="hint" id="hint" aria-live="polite">Starting the camera...</p>
+        <ul class="checklist" id="checklist">
+          <li data-check="face"><span class="mark" aria-hidden="true"></span>Your face is visible</li>
+          <li data-check="distance"><span class="mark" aria-hidden="true"></span>You are at the right distance</li>
+          <li data-check="straight"><span class="mark" aria-hidden="true"></span>You are looking straight</li>
+          <li data-check="phone"><span class="mark" aria-hidden="true"></span>No phone in view</li>
+        </ul>
+        <p class="meta">Face size: <b id="ratio">--</b> <span id="range"></span></p>
+        <button class="btn btn-primary" id="btn-start" disabled>Start exam</button>
+        <button class="link-btn" id="btn-force" hidden>Having trouble? Start anyway</button>
+      </div>
+
+      <div id="panel-exam" class="exam">
+        <div class="exam-head">
+          <div>
+            <h1 class="page-title" style="margin:0">Sample exam</h1>
+            <span class="meta">General knowledge &middot; 3 questions</span>
+          </div>
+          <div class="timer" aria-live="off"><b id="timer">0:15</b><span>left</span></div>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+
+        <form id="exam-form">
+          <fieldset class="q">
+            <legend>1. What does CPU stand for?</legend>
+            <label><input type="radio" name="q1" value="a"> Central Processing Unit</label>
+            <label><input type="radio" name="q1" value="b"> Computer Personal Unit</label>
+            <label><input type="radio" name="q1" value="c"> Central Program Utility</label>
+          </fieldset>
+          <fieldset class="q">
+            <legend>2. Which data structure works First-In, First-Out?</legend>
+            <label><input type="radio" name="q2" value="a"> Stack</label>
+            <label><input type="radio" name="q2" value="b"> Queue</label>
+            <label><input type="radio" name="q2" value="c"> Tree</label>
+          </fieldset>
+          <fieldset class="q">
+            <legend>3. What is 2 + 3 * 4 in most programming languages?</legend>
+            <label><input type="radio" name="q3" value="a"> 20</label>
+            <label><input type="radio" name="q3" value="b"> 14</label>
+            <label><input type="radio" name="q3" value="c"> 24</label>
+          </fieldset>
+          <button type="submit" class="btn btn-primary">Submit exam</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Stage 4: result -->
+    <section id="stage-result" hidden>
+      <div id="verdict" class="verdict">
+        <div class="verdict-icon" id="verdict-icon" aria-hidden="true"></div>
+        <div>
+          <h1 id="verdict-title" class="page-title" style="margin:0"></h1>
+          <p id="verdict-sub" class="sub" style="margin:6px 0 0"></p>
+        </div>
+      </div>
+
+      <ul class="reasons" id="reasons"></ul>
+
+      <div class="stat-grid" id="stat-grid"></div>
+
+      <div class="result-cols">
+        <div>
+          <h2 class="panel-title">What happened</h2>
+          <ul class="events" id="timeline"></ul>
+        </div>
+        <div>
+          <h2 class="panel-title">Evidence</h2>
+          <div class="evidence" id="evidence"></div>
+        </div>
+      </div>
+
+      <p class="note" id="rules-note"></p>
+      <p class="note">This is an automatic, rule-based result for demonstration. A human proctor should review the evidence before any decision.</p>
+      <div class="cta" style="justify-content:flex-start">
+        <button class="btn btn-primary" id="btn-again">Take the exam again</button>
+        <a class="btn btn-ghost" href="/" id="btn-home">Back to home</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const FORCE_AFTER_MS = 8000;
+    let stage = "intro", checkStartedAt = 0, gotResult = false, answered = 0;
+
+    function show(name) {
+      stage = name;
+      $("stage-intro").hidden = name !== "intro";
+      $("shell").hidden = !(name === "check" || name === "exam");
+      $("stage-result").hidden = name !== "result";
+      if (name === "check" || name === "exam") $("shell").dataset.mode = name;
+      window.scrollTo(0, 0);
+    }
+
+    function showError(message) {
+      $("overlay-text").textContent = message;
+      $("overlay").classList.add("show");
+    }
+
+    /* ---- stage 1 -> 2 ---- */
+    $("btn-check").addEventListener("click", () => {
+      show("check");
+      checkStartedAt = Date.now();
+      $("video").src = "/video_feed?t=" + Date.now();
+    });
+
+    /* ---- start the exam ---- */
+    async function startExam(force) {
+      const r = await fetch("/api/start", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ force: !!force }),
+      });
+      if (r.ok) show("exam");
+    }
+    $("btn-start").addEventListener("click", () => startExam(false));
+    $("btn-force").addEventListener("click", () => startExam(true));
+
+    /* ---- submit early ---- */
+    $("exam-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      answered = ["q1", "q2", "q3"].filter(n => document.querySelector(`input[name="${n}"]:checked`)).length;
+      await fetch("/api/finish", { method: "POST" });
+    });
+
+    /* ---- rendering ---- */
+    function renderCheck(s) {
+      $("hint").textContent = s.hint;
+      for (const li of document.querySelectorAll("#checklist li")) {
+        const ok = !!s.checks[li.dataset.check];
+        li.classList.toggle("ok", ok);
+        li.querySelector(".mark").textContent = ok ? "✓" : "○";
+      }
+      $("ratio").textContent = s.face_ratio === null ? "--" : Math.round(s.face_ratio * 100) + "%";
+      $("range").textContent = "(allowed " + Math.round(s.min_face * 100) + "-" + Math.round(s.max_face * 100) + "%)";
+      const ready = s.ready_for >= 1.5;
+      $("btn-start").disabled = !ready;
+      $("cam").classList.toggle("ready", ready);
+      $("btn-force").hidden = ready || (Date.now() - checkStartedAt < FORCE_AFTER_MS);
+    }
+
+    function renderExam(s) {
+      const secs = Math.ceil(s.remaining);
+      $("timer").textContent = Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
+      $("bar").style.width = (100 * (1 - s.remaining / s.duration)) + "%";
+    }
+
+    function tile(label, value) {
+      const d = document.createElement("div");
+      d.className = "tile";
+      const l = document.createElement("div"); l.className = "label"; l.textContent = label;
+      const v = document.createElement("div"); v.className = "value"; v.textContent = value;
+      d.append(l, v);
+      return d;
+    }
+
+    async function showResult() {
+      if (gotResult) return;
+      gotResult = true;
+      answered = ["q1", "q2", "q3"].filter(n => document.querySelector(`input[name="${n}"]:checked`)).length;
+      const res = await fetch("/api/result", { cache: "no-store" });
+      if (!res.ok) { gotResult = false; return; }
+      const r = await res.json();
+      $("video").removeAttribute("src");
+
+      const bad = r.verdict === "suspicious";
+      $("verdict").className = "verdict " + (bad ? "bad" : "good");
+      $("verdict-icon").textContent = bad ? "!" : "✓";
+      $("verdict-title").textContent = bad ? "Cheating suspected" : "No cheating detected";
+      $("verdict-sub").textContent = bad
+        ? "The camera recorded the behavior below."
+        : "No phone and no long look-away were seen.";
+
+      const reasons = $("reasons");
+      reasons.innerHTML = "";
+      for (const t of r.reasons.concat(r.notes)) {
+        const li = document.createElement("li"); li.textContent = t; reasons.append(li);
+      }
+
+      const s = r.stats, grid = $("stat-grid");
+      grid.innerHTML = "";
+      grid.append(
+        tile("Exam length", s.duration + " s"),
+        tile("Looking away", s.away_total + " s"),
+        tile("Longest look-away", s.away_longest + " s"),
+        tile("Phone visible", s.phone + " s"),
+        tile("Face missing", s.no_face + " s"),
+        tile("Questions answered", answered + " of 3"),
+      );
+
+      const tl = $("timeline");
+      tl.innerHTML = "";
+      for (const e of r.timeline) {
+        const li = document.createElement("li");
+        const t = document.createElement("time"); t.textContent = e.time;
+        li.append(t, document.createTextNode(e.text));
+        tl.append(li);
+      }
+
+      const ev = $("evidence");
+      ev.innerHTML = "";
+      if (!r.evidence.length) {
+        const p = document.createElement("p"); p.className = "meta"; p.textContent = "No suspicious moments were captured.";
+        ev.append(p);
+      }
+      for (const e of r.evidence) {
+        const f = document.createElement("figure");
+        const img = document.createElement("img"); img.src = e.url; img.alt = e.label;
+        const c = document.createElement("figcaption"); c.textContent = e.time + "  " + e.label;
+        f.append(img, c); ev.append(f);
+      }
+
+      const k = r.rules;
+      $("rules-note").textContent = "Rules used: phone visible " + k.phone_seconds + " s or more, one look-away of " +
+        k.away_streak + " s or more, " + k.away_total + " s of look-away in total, or no face for " + k.no_face_seconds + " s.";
+      show("result");
+    }
+
+    async function poll() {
+      if (stage !== "check" && stage !== "exam") return;
+      try {
+        const s = await (await fetch("/status", { cache: "no-store" })).json();
+        if (s.error) { showError(s.error); return; }
+        if (s.phase === "done") { await showResult(); return; }
+        if (stage === "check") renderCheck(s);
+        else if (stage === "exam") renderExam(s);
+      } catch (err) { /* server unreachable: keep the last values */ }
+    }
+    setInterval(poll, 400);
+
+    /* ---- leaving ---- */
+    async function stopAndLeave(e, target) {
+      if (e) e.preventDefault();
+      try { await fetch("/stop", { method: "POST" }); } catch (err) {}
+      window.location.href = target || "/";
+    }
+    $("exit").addEventListener("click", (e) => stopAndLeave(e, "/"));
+    $("home-link").addEventListener("click", (e) => stopAndLeave(e, "/"));
+    $("btn-home").addEventListener("click", (e) => stopAndLeave(e, "/"));
+    $("btn-again").addEventListener("click", () => { window.location.href = "/exam"; });
+  </script>
+</body>
+</html>

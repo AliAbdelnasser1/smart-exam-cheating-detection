@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Exam</title>
+  <meta name="description" content="Real-time phone and head-direction detection from a laptop webcam, running locally.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="dot"></span> Smart Exam</a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#detects">What it detects</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="/exam">Start exam</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <span class="eyebrow">Real-time &middot; Runs locally &middot; No GPU needed</span>
+        <h1>An online exam that notices <span>phones</span> and <span>head turns</span></h1>
+        <p class="lead">
+          Take a short sample exam while a lightweight YOLO11n model watches the webcam. It flags a phone
+          in view and tracks whether the head is turned left, right, up or down, then gives a clear result.
+          Everything runs on this computer.
+        </p>
+        <div class="cta">
+          <a class="btn btn-primary" href="/exam">Start exam</a>
+          <a class="btn btn-ghost" href="#how">How it works</a>
+        </div>
+
+        <div class="stats" aria-label="Key numbers">
+          <div class="stat"><b>6</b><span>detected classes</span></div>
+          <div class="stat"><b>5.5 MB</b><span>model size</span></div>
+          <div class="stat"><b>~9 FPS</b><span>on a laptop CPU</span></div>
+          <div class="stat"><b>100%</b><span>processed locally</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="detects">
+      <div class="wrap">
+        <h2>What it detects</h2>
+        <p class="sub">One model, six classes. The colors below match the boxes drawn on the live video.</p>
+        <div class="grid grid-3">
+          <article class="card"><span class="tag" style="background:#ff0000"></span>
+            <h3>Phone</h3><p>A mobile phone held in view of the camera.</p></article>
+          <article class="card"><span class="tag" style="background:#00c800"></span>
+            <h3>Looking straight</h3><p>Head facing the screen. The normal state.</p></article>
+          <article class="card"><span class="tag" style="background:#0096ff"></span>
+            <h3>Head left</h3><p>Head turned toward the person's own left.</p></article>
+          <article class="card"><span class="tag" style="background:#c800ff"></span>
+            <h3>Head right</h3><p>Head turned toward the person's own right.</p></article>
+          <article class="card"><span class="tag" style="background:#ffc800"></span>
+            <h3>Head up</h3><p>Chin raised, looking above the screen.</p></article>
+          <article class="card"><span class="tag" style="background:#ff7800"></span>
+            <h3>Head down</h3><p>Looking down, for example at a lap or desk.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <p class="sub">From sitting down to the result, in four short moments.</p>
+        <div class="grid grid-3 steps">
+          <article class="card step"><h3>Get ready</h3>
+            <p>A guide shows how to sit. The camera check confirms your face, distance and posture.</p></article>
+          <article class="card step"><h3>Take the exam</h3>
+            <p>A 15-second sample exam runs while the camera watches for phones and head turns.</p></article>
+          <article class="card step"><h3>See the result</h3>
+            <p>The camera closes and you get a verdict, the reasons, a timeline and snapshots as evidence.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="wrap">
+        <div class="privacy">
+          <div>
+            <h2>Built to assist the proctor</h2>
+            <p class="sub" style="margin:0">
+              The result is rule-based: it counts phone time and look-away time. A human proctor should review the evidence before any decision.
+            </p>
+          </div>
+          <ul>
+            <li>Video is processed in memory. A few evidence snapshots stay in memory until you close the app; nothing is saved to disk or uploaded.</li>
+            <li>No account, no cloud, no internet needed while it runs.</li>
+            <li>Detects head direction, not eye gaze, so eye-only movement is not seen.</li>
+            <li>Accuracy depends on lighting and camera angle.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Built with YOLO11 (Ultralytics, AGPL-3.0) and Flask.
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets (never commit API keys)
+.env
+*.key
+
+# Data and training outputs (large, kept on Roboflow / Drive)
+data/
+runs/
+evidence/
+*.zip
+log.csv
+
+# Models: keep only the final demo model
+models/*.pt
+!models/best.pt
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
